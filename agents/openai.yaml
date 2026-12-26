@@ -1,0 +1,4 @@
+interface:
+  display_name: "MerryTree AI"
+  short_description: "Render festive 3D tree films and greeting cards"
+  default_prompt: "Use $merry-tree to create a cinematic Christmas tree greeting."

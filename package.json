@@ -1,0 +1,42 @@
+{
+  "name": "merry-tree",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "playwright": "^1.66.1",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "doctor": "node cli.mjs doctor",
+    "themes": "node cli.mjs themes",
+    "poster": "node cli.mjs poster",
+    "render": "node cli.mjs render",
+    "gallery": "node cli.mjs gallery",
+    "batch": "node cli.mjs batch",
+    "schema": "node cli.mjs schema",
+    "dev": "npm run build && node server.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "build": "tsc && vite build --logLevel error",
+    "package-skill": "npm run schema && npm run build && node package-skill.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/great-vibes": "^6.0.0",
+    "@fontsource/noto-serif-sc": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "fflate": "^0.8.4",
+    "prettier": "^3.10.3",
+    "three": "^0.188.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

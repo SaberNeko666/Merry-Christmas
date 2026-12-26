@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "theme": {
+      "default": "golden-dream",
+      "type": "string",
+      "enum": [
+        "golden-dream",
+        "pink-romance",
+        "frozen-crystal",
+        "classic-christmas",
+        "galaxy-tree",
+        "cyber-christmas"
+      ]
+    },
+    "treeMode": {
+      "type": "string",
+      "enum": [
+        "particles",
+        "solid"
+      ]
+    },
+    "duration": {
+      "default": 15,
+      "type": "number",
+      "minimum": 1,
+      "maximum": 180
+    },
+    "fps": {
+      "default": 30,
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 24
+        },
+        {
+          "type": "number",
+          "const": 30
+        },
+        {
+          "type": "number",
+          "const": 60
+        }
+      ]
+    },
+    "width": {
+      "default": 1080,
+      "type": "integer",
+      "minimum": 180,
+      "maximum": 4096,
+      "multipleOf": 2
+    },
+    "height": {
+      "default": 1920,
+      "type": "integer",
+      "minimum": 180,
+      "maximum": 4096,
+      "multipleOf": 2
+    },
+    "seed": {
+      "default": 20261225,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "quality": {
+      "default": "high",
+      "type": "string",
+      "enum": [
+        "draft",
+        "standard",
+        "high",
+        "ultra"
+      ]
+    },
+    "crf": {
+      "default": 18,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 51
+    },
+    "particles": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 10000,
+          "maximum": 100000
+        },
+        "glow": {
+          "default": 1.2,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "sparkle": {
+          "default": true,
+          "type": "boolean"
+        },
+        "spiral": {
+          "default": true,
+          "type": "boolean"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "camera": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "preset": {
+          "default": "cinematic",
+          "type": "string",
+          "enum": [
+            "cinematic",
+            "low",
+            "still"
+          ]
+        },
+        "orbit": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "effects": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "snow": {
+          "default": true,
+          "type": "boolean"
+        },
+        "bloom": {
+          "default": true,
+          "type": "boolean"
+        },
+        "hearts": {
+          "type": "boolean"
+        },
+        "stars": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "text": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "title": {
+          "default": "Merry Christmas",
+          "type": "string",
+          "maxLength": 500
+        },
+        "subtitle": {
+          "default": "圣诞快乐",
+          "type": "string",
+          "maxLength": 500
+        },
+        "recipient": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+        },
+        "signature": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+        },
+        "date": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+        },
+        "font": {
+          "default": "Great Vibes",
+          "type": "string",
+          "maxLength": 500
+        },
+        "size": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 2
+        },
+        "color": {
+          "default": "#fff1d9",
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "position": {
+          "default": "bottom",
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom"
+          ]
+        },
+        "glow": {
+          "default": true,
+          "type": "boolean"
+        },
+        "typewriter": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "photos": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "directory": {
+          "default": "./input/photos",
+          "type": "string",
+          "maxLength": 500
+        },
+        "style": {
+          "default": "gold",
+          "type": "string",
+          "enum": [
+            "gold",
+            "polaroid"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "audio": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "file": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+        },
+        "volume": {
+          "default": 0.5,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "burst": {
+      "default": false,
+      "type": "boolean"
+    },
+    "fadeOut": {
+      "default": false,
+      "type": "boolean"
+    },
+    "loop": {
+      "default": false,
+      "type": "boolean"
+    },
+    "beats": {
+      "default": [
+        2,
+        5,
+        8,
+        12
+      ],
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "output": {
+      "default": "./output/christmas.mp4",
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "additionalProperties": false
+}

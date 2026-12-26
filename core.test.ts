@@ -1,0 +1,73 @@
+import { test, expect } from "vitest";
+import {
+  schema,
+  random,
+  timeline,
+  themes,
+  branch,
+  smoothstep,
+  easeInOutSine,
+  easeInOutCubic,
+  easeOutExpo,
+} from "./src/config.ts";
+import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+import { photos, bells } from "./media.mjs";
+test("defaults", () =>
+  expect(schema.parse({})).toMatchObject({
+    width: 1080,
+    height: 1920,
+    duration: 15,
+    fps: 30,
+  }));
+test.each([
+  { fps: 25 },
+  { particles: { count: 5 } },
+  { width: 361 },
+  { beats: [2, 2, 5, 9] },
+  { theme: "missing" },
+  { audio: { enabled: 1 } },
+])("reject %j", (v) => expect(schema.safeParse(v).success).toBe(false));
+test("timeline scales", () => {
+  const c = schema.parse({ duration: 30 });
+  expect(timeline(c, 300)).toBe(5);
+  expect(timeline(c, 900)).toBe(15);
+});
+test("loop closes", () => {
+  const c = schema.parse({ loop: true });
+  expect(timeline(c, 450)).toBeCloseTo(timeline(c, 0));
+});
+test("seeded crown", () => {
+  const a = random(77),
+    b = random(77);
+  for (let i = 0; i < 100; i++) {
+    expect(a()).toEqual(b());
+    expect(branch(i / 100, 0)).toBeGreaterThan(0);
+  }
+  expect(branch(0, 1)).toBeGreaterThan(branch(0.95, 1));
+});
+test("curves", () => {
+  for (const fn of [smoothstep, easeInOutSine, easeInOutCubic, easeOutExpo]) {
+    expect(fn(0)).toBe(0);
+    expect(fn(1)).toBe(1);
+  }
+});
+test("examples", () => {
+  for (const theme in themes)
+    expect(
+      schema.parse(
+        JSON.parse(fs.readFileSync("examples/" + theme + ".json", "utf8")),
+      ).theme,
+    ).toBe(theme);
+});
+test("no disk access when disabled", () =>
+  expect(
+    photos(schema.parse({ photos: { directory: "missing 照片" } })),
+  ).toEqual([]));
+test("unknown CLI options", () =>
+  expect(() =>
+    execFileSync(process.execPath, ["cli.mjs", "render", "--unknown"], {
+      stdio: "ignore",
+    }),
+  ).toThrow());
+test("music length", () => expect(bells().length).toBe(44100 * 32));

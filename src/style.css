@@ -1,0 +1,155 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #101014;
+  color: #eae5db;
+  margin: 0;
+  font: 13px system-ui;
+}
+header,
+nav,
+footer,
+label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 0 24px;
+  height: 64px;
+  border-bottom: 1px solid #ffffff15;
+}
+strong {
+  font: italic 24px Georgia;
+  color: #ffe3ac;
+}
+small,
+h3 {
+  color: #d7bc90;
+  letter-spacing: 2px;
+  font-size: 11px;
+}
+span,
+footer input {
+  flex: 1;
+}
+button,
+input,
+select {
+  color: inherit;
+  background: #242429;
+  border: 1px solid #ffffff12;
+  border-radius: 7px;
+  padding: 8px;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover,
+.on {
+  border-color: #eec990;
+  background: #39312a;
+}
+main {
+  height: calc(100dvh - 64px);
+  display: grid;
+  grid-template-columns: 260px 1fr 290px;
+}
+aside {
+  background: #19191ebe;
+  padding: 0 20px 22px;
+  overflow: auto;
+}
+h3 {
+  margin: 24px 0 14px;
+}
+section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+section button {
+  padding: 4px 4px 7px;
+  font-size: 12px;
+}
+img {
+  width: 100%;
+  height: 90px;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 32%;
+  border-radius: 5px;
+  margin-bottom: 6px;
+}
+article {
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr) 66px;
+  min-width: 0;
+  background: radial-gradient(ellipse, #29252a, #101014 74%);
+}
+nav,
+footer,
+#stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+footer {
+  padding: 0 6%;
+}
+#stage {
+  min-height: 0;
+}
+canvas {
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 12px 42px #0008;
+}
+label {
+  justify-content: space-between;
+  margin: 7px 0;
+  color: #cdc9c3;
+}
+label input,
+label select {
+  width: 66%;
+}
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+input[type="color"] {
+  padding: 2px;
+}
+input {
+  accent-color: #f4cf98;
+}
+#render {
+  margin-top: 14px;
+  background: #f7d49c;
+  color: #271705;
+  width: 100%;
+  padding: 13px;
+  font-weight: bold;
+}
+#log {
+  overflow-wrap: anywhere;
+  color: #edc88d;
+}
+button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: 200px minmax(300px, 1fr) 220px;
+  }
+  aside {
+    padding: 10px;
+  }
+  small {
+    display: none;
+  }
+}
