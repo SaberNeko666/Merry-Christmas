@@ -71,3 +71,32 @@ test("unknown CLI options", () =>
     }),
   ).toThrow());
 test("music length", () => expect(bells().length).toBe(44100 * 32));
+import { namesOf } from "./src/config.ts";
+test("ornaments accept bilingual names", () =>
+  expect(namesOf(schema.parse({ name: "小满， 阿宁、Alex,Jo" }).name)).toEqual([
+    "小满",
+    "阿宁",
+    "Alex",
+    "Jo",
+  ]));
+test("ornament limits", () => {
+  expect(schema.safeParse({ name: "1,2,3,4,5" }).success).toBe(false);
+  expect(
+    schema.safeParse({ photos: { files: Array(9).fill("a.png") } }).success,
+  ).toBe(false);
+});
+test("photo files keep user order", () => {
+  const c = schema.parse({
+    photos: {
+      enabled: true,
+      files: [
+        "docs/gallery/pink-romance.jpg",
+        "docs/gallery/classic-christmas.jpg",
+      ],
+    },
+  });
+  expect(c.photos.focus).toBe(false);
+  expect(photos(c)[0]).toBe(
+    "data:image/jpeg;base64," + fs.readFileSync(c.photos.files[0], "base64"),
+  );
+});

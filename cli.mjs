@@ -26,7 +26,7 @@ const opts = parseArgs({
   args,
   options: {
     ...Object.fromEntries(
-      "config config-dir theme duration fps width height ratio quality seed crf photos music output title subtitle resolution"
+      "config config-dir theme duration fps width height ratio quality seed crf name photos music output title subtitle resolution"
         .split(" ")
         .map((k) => [k, { type: "string" }]),
     ),
@@ -40,11 +40,17 @@ function config(file) {
     : {};
   for (const k of ["duration", "fps", "width", "height", "seed", "crf"])
     if (opts[k] != null) c[k] = Number(opts[k]);
-  for (const k of ["theme", "output", "quality"]) if (opts[k]) c[k] = opts[k];
+  for (const k of ["theme", "output", "quality", "name"])
+    if (opts[k]) c[k] = opts[k];
   for (const k of ["title", "subtitle"])
     if (opts[k] != null) (c.text ??= {})[k] = opts[k];
   if (opts.photos)
-    c.photos = { ...c.photos, enabled: true, directory: opts.photos };
+    c.photos = {
+      ...c.photos,
+      enabled: true,
+      directory: opts.photos,
+      files: [],
+    };
   if (opts.music)
     c.audio = {
       ...c.audio,
@@ -148,10 +154,7 @@ async function render(p, c) {
     poster = out.slice(0, -4) + ".jpg";
   let child;
   try {
-    await p.evaluate(
-      ([c, photos]) => window.setup(c, photos),
-      [c, photos(c)],
-    );
+    await p.evaluate(([c, photos]) => window.setup(c, photos), [c, photos(c)]);
     const frame = async (i) => {
       const raw = await p.evaluate((i) => window.renderFrame(i), i);
       if (!raw) throw Error("Empty frame " + i);

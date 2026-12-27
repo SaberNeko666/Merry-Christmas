@@ -233,6 +233,9 @@ gl_FragColor=vec4(rgb,b*bright*power);
       uniforms.t.value = t;
       tree.rotation.y =
         angle * speed + (theme === "cyber-christmas" ? 0.035 * sin(t * 5) : 0);
+      if (c.name || images.length)
+        tree.rotation.y =
+          0.32 * Math.tanh((tree.rotation.y - 0.42 * speed) * 1.8);
       forest.scale.setScalar(S((t - 2) / 3));
       cam.position.set(
         0,
@@ -317,7 +320,7 @@ gl_FragColor=vec4(rgb,b*bright*power);
       ctx.restore();
       overlay(ctx, c, t, ground, light, flakes);
       ctx.globalCompositeOperation = "source-over";
-      frames(ctx, c, images, t, light);
+      frames(ctx, c, images, t, light, (o) => project(tree.localToWorld(o)));
       ctx.save();
       const shade = ctx.createRadialGradient(
         w / 2,
@@ -378,7 +381,14 @@ Object.assign(window, {
     const token = ++revision,
       c = schema.parse(raw),
       l = c.text,
-      words = [l.title, l.recipient, l.subtitle, l.signature, l.date].join("");
+      words = [
+        c.name,
+        l.title,
+        l.recipient,
+        l.subtitle,
+        l.signature,
+        l.date,
+      ].join("");
     await Promise.all(
       ["Noto Serif SC", l.font].map((font) =>
         document.fonts.load('40px "' + font + '"', words),

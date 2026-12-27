@@ -84,3 +84,6 @@ If Chrome is missing run npx playwright install chromium. Try --quality draft --
 
 [MIT](LICENSE) · [Asset licenses](THIRD_PARTY_NOTICES.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release](RELEASE.md)
 
+
+## Hanging ornaments
+Try `npm run render -- --name "Ada,Leo" --photos ./input/photos`. Either option works alone. Use up to four comma-separated names of 20 characters each. Pass a single photo or folder, or set photos.enabled and supply photos.files as an ordered list of local paths. Photos stay on the tree unless photos.focus is true.

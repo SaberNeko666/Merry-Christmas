@@ -3,15 +3,21 @@ import path from "node:path";
 export function photos(c) {
   if (!c.photos.enabled) return [];
   const dir = c.photos.directory,
-    files = fs
-      .readdirSync(dir, { withFileTypes: true })
-      .filter((f) => f.isFile() && /\.(jpe?g|png|webp)$/i.test(f.name))
-      .map((f) => f.name)
-      .sort();
+    files = c.photos.files?.length
+      ? c.photos.files.map((f) => path.resolve(f))
+      : fs.statSync(dir).isFile()
+        ? [path.resolve(dir)]
+        : fs
+            .readdirSync(dir, { withFileTypes: true })
+            .filter((f) => f.isFile() && /\.(jpe?g|png|webp)$/i.test(f.name))
+            .map((f) => f.name)
+            .sort();
   if (!files.length || files.length > 8) throw Error("Choose 1–8 images");
   let bytes = 0;
   return files.map((name) => {
     const source = path.resolve(dir, name);
+    if (!/\.(jpe?g|png|webp)$/i.test(source) || !fs.statSync(source).isFile())
+      throw Error("Expected a local JPEG, PNG or WebP image");
     bytes += fs.statSync(source).size;
     if (bytes > 96e6) throw Error("Choose up to 96 MB of photos");
     const type = path

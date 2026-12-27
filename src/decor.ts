@@ -1,5 +1,5 @@
 import * as T from "three";
-import { branch, random, type Config } from "./config.ts";
+import { namesOf, smoothstep, branch, random, type Config } from "./config.ts";
 export function pine(group: T.Group, c: Config) {
   const R = random(c.seed + 42),
     { sin, cos } = Math,
@@ -191,61 +191,133 @@ export function overlay(
   }
   ctx.restore();
 }
+
 export function frames(
   ctx: CanvasRenderingContext2D,
   c: Config,
   images: HTMLCanvasElement[],
   t: number,
   color: string,
+  project: (v: T.Vector3) => number[],
 ) {
+  const names = namesOf(c.name),
+    n = images.length,
+    total = n + names.length;
+  if (!total || t < 5) return;
   const { width: w, height: h } = c,
-    m = Math.min(w, h * 0.7),
-    n = images.length;
-  if (!n || t < 5) return;
-  const clock = ((t - 6) / 8) * n,
-    active = Math.floor(clock);
-  images
-    .map((img, i) => ({ img, i }))
-    .sort((a, b) => +(a.i === active) - +(b.i === active))
-    .forEach(({ img, i }) => {
-      const z =
-          i === active
-            ? Math.min(1, Math.sin((clock - i) * Math.PI) * 1.8) ** 2
-            : 0,
-        scale = Math.min(1, Math.max(0, (t - 5 - i / n) * 2)),
-        d = m * (Math.min(0.215, (0.128 * h) / m) + 0.55 * z) * scale;
-      if (!d) return;
-      const r = img.width / img.height,
-        W = d * Math.min(1, r),
-        H = d / Math.max(1, r),
-        x = w / 2 + (i % 2 ? 1 : -1) * m * 0.265 * (1 - z),
-        y =
-          h *
-          (((c.text.position === "top" ? 0.33 : 0.255) +
-            0.145 * Math.floor(i / 2)) *
-            (1 - z) +
-            (c.text.position === "top" ? 0.54 : 0.43) * z);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate((1 - z) * 0.11 * Math.sin(i * 4 + t));
-      ctx.shadowBlur = m * 0.02;
-      ctx.shadowColor = color;
-      ctx.fillStyle = c.photos.style === "gold" ? color : "#fffaf2";
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 1 - z;
+    m = Math.min(w, h * 0.65);
+  const clock = ((t - 6) * n) / 8,
+    active = c.photos.focus ? Math.floor(clock) : -1;
+  const rows = Math.ceil(names.length / 2) + Math.ceil(n / 2);
+  const items = [
+    ...names.map((name, i) => ({ name, img: null, i })),
+    ...images.map((img, i) => ({ name: "", img, i })),
+  ];
+  // Attach each cord in tree-local coordinates. Project only the anchor so faces stay readable.
+  const sorted = items
+    .map(({ img, name, i }, index) => {
+      const count = img ? n : names.length,
+        row = Math.floor(i / 2) + (img ? Math.ceil(names.length / 2) : 0);
+      const y =
+        rows === 1
+          ? img
+            ? 0.05
+            : 0.55
+          : 1.42 - row * Math.min(1.72, 3.15 / (rows - 1));
+      const r = 0.16 + 2.35 * Math.pow((3 - y) / 6, 0.86);
+      const a =
+        i === count - 1 && count % 2
+          ? 0
+          : (i % 2 ? 1 : -1) *
+            Math.asin(Math.min(0.84, Math.max(0.6, 0.63 / r)));
+      const anchor = new T.Vector3(r * Math.sin(a), y, r * Math.cos(a));
+      const [x, top] = project(anchor),
+        unit = Math.abs(
+          project(anchor.clone().add(new T.Vector3(0, 1, 0)))[1] - top,
+        );
+      const size =
+        unit *
+        Math.min(
+          a === 0 ? 1.35 : Math.abs(anchor.x) * (img ? 1.52 : 1.02),
+          rows > 1 ? 2.5 / (rows - 1) : 1.25,
+          1.23,
+        );
+      const zoom =
+        img && active === i
+          ? smoothstep(Math.min(1, Math.sin((clock - i) * Math.PI) * 1.75))
+          : 0;
+      return { x, top, size, zoom, index, img, name, depth: anchor.z };
+    })
+    .sort((a, b) => a.zoom - b.zoom || a.depth - b.depth);
+  for (const { x, top, size, zoom: z, index, img, name } of sorted) {
+    const appear = smoothstep((t - 5 - (index * 1.45) / total) / 0.65);
+    if (!appear) continue;
+    const d = size * (1 - z) + m * 0.76 * z,
+      ratio = img ? img.width / img.height : 1;
+    const W = img
+      ? d * Math.min(1, ratio)
+      : size * Math.min(1.55, 1.08 + Array.from(name).length * 0.085);
+    const H = img ? d / Math.max(1, ratio) : size * 0.53;
+    const cord = size * 0.24 * (1 - z);
+    ctx.save();
+    ctx.translate(
+      x * (1 - z) + w * 0.5 * z,
+      top * (1 - z) +
+        (h * (c.text.position === "top" ? 0.54 : 0.43) - H / 2) * z,
+    );
+    ctx.rotate(
+      (1 - z) * (0.06 * Math.sin(index * 2 + t * 2) + 0.13 * (1 - appear)),
+    );
+    ctx.scale(appear, appear);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1, d * 0.012);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = d * 0.07;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, cord);
+    ctx.stroke();
+    if (z < 1) {
+      ctx.fillStyle = "#fff4cd";
       ctx.beginPath();
-      ctx.moveTo(0, -H * 0.5);
-      ctx.lineTo(0, -H * 0.5 - 0.07 * m);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.fillRect(
-        -W / 2 - d * 0.03,
-        -H / 2 - d * 0.03,
-        W + d * 0.06,
-        H + d * (c.photos.style === "gold" ? 0.06 : 0.16),
-      );
-      ctx.shadowBlur = 0;
-      ctx.drawImage(img, -W / 2, -H / 2, W, H);
-      ctx.restore();
-    });
+      ctx.arc(0, 0, d * 0.035, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.translate(0, cord + H / 2);
+    const border = ctx.createLinearGradient(-W / 2, -H / 2, W / 2, H / 2);
+    ["#b77c31", "#fff7cb", color, "#b58042", "#fff2bb"].forEach((col, i) =>
+      border.addColorStop(i / 4, col),
+    );
+    const paper = img && c.photos.style === "polaroid",
+      pad = d * 0.038;
+    ctx.fillStyle = paper ? "#fff9ec" : border;
+    ctx.beginPath();
+    ctx.roundRect(
+      -W / 2 - pad,
+      -H / 2 - pad,
+      W + 2 * pad,
+      H + 2 * pad + (paper ? d * 0.105 : 0),
+      img ? pad : H * 0.5,
+    );
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    if (img) ctx.drawImage(img, -W / 2, -H / 2, W, H);
+    else {
+      ctx.fillStyle = "#351825";
+      ctx.beginPath();
+      ctx.roundRect(-W / 2, -H / 2, W, H, H * 0.5);
+      ctx.fill();
+      ctx.fillStyle = "#fff4d8";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = H * 0.61 + 'px "Noto Serif SC",serif';
+      ctx.fillText(name, 0, 0, W * 0.78);
+      for (const sign of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(sign * W * 0.44, 0, H * 0.04, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
 }

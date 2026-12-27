@@ -2,6 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
+    "name": {
+      "default": "",
+      "type": "string",
+      "maxLength": 128
+    },
     "theme": {
       "default": "golden-dream",
       "type": "string",
@@ -228,6 +233,19 @@
           "default": "./input/photos",
           "type": "string",
           "maxLength": 500
+        },
+        "files": {
+          "default": [],
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "focus": {
+          "default": false,
+          "type": "boolean"
         },
         "style": {
           "default": "gold",

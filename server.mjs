@@ -74,6 +74,7 @@ http
       if (pics.length > 8) throw Error("Max 8 photos");
       c.photos.enabled = !!pics.length;
       c.photos.directory = temp;
+      c.photos.files = [];
       c.audio.file = "";
       async function save(file, name, isMusic) {
         const buf = Buffer.from(await file.arrayBuffer()),

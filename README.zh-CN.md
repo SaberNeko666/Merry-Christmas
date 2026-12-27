@@ -84,3 +84,10 @@ npm.cmd ci --prefix "$HOME/.agents/skills/merry-tree" --omit=dev
 
 [MIT](LICENSE) · [素材与第三方授权](THIRD_PARTY_NOTICES.md) · [贡献](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release](RELEASE.md)
 
+
+## 树上姓名与照片
+调用示例：「$merry-tree 把小满和阿宁的名字和这两张照片挂在粉色圣诞树上」。可以只给姓名或只给照片。编辑器在「树上姓名」输入姓名，在「照片」选择本地图片。「照片特写」可开启轮流放大。
+```powershell
+npm.cmd run render -- --name "小满，阿宁" --photos "./input/photos" --output output/ornaments.mp4
+```
+name 最多 4 个姓名，使用逗号或顿号分隔，每个最多 20 字。--photos 可以是单张照片或目录。指定多张图片时用 photos.enabled=true 和 photos.files 路径数组，按数组顺序挂载。默认 photos.focus=false，照片一直留在树上。姓名和照片均可省略。

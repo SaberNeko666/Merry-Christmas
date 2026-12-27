@@ -124,6 +124,8 @@ export function studio(canvas: HTMLCanvasElement, draw: (f: number) => void) {
       ["环绕", "orbit", c.camera],
     ]);
     controls("words", [
+      ["树上姓名", "name", c],
+      ["照片特写", "focus", c.photos],
       ["标题", "title", l],
       ["副标题", "subtitle", l],
       ["收件人", "recipient", l],
@@ -188,6 +190,7 @@ export function studio(canvas: HTMLCanvasElement, draw: (f: number) => void) {
     pics = Array.from($("pics").files || []).slice(0, 8);
     urls = pics.map((f) => URL.createObjectURL(f));
     c.photos.enabled = !!pics.length;
+    c.photos.files = [];
     refresh();
   };
   $("song").onchange = () => {

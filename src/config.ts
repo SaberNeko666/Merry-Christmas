@@ -12,7 +12,22 @@ const n = (v: number, a = 0, b = 10) => z.number().min(a).max(b).default(v),
   flag = (v = true) => z.boolean().default(v),
   color = z.string().regex(/^#[a-fA-F0-9]{6}$/),
   dim = (d: number) => z.int().min(180).max(4096).multipleOf(2).default(d);
+export const namesOf = (value: string) =>
+  value
+    .split(/[,，、]/)
+    .map((x) => x.trim())
+    .filter(Boolean);
 export const schema = z.strictObject({
+  name: z
+    .string()
+    .max(128)
+    .refine(
+      (v) =>
+        namesOf(v).length <= 4 &&
+        namesOf(v).every((x) => Array.from(x).length <= 20),
+      "最多 4 个姓名，每个不超过 20 字",
+    )
+    .default(""),
   theme: z
     .enum(Object.keys(themes) as (keyof typeof themes)[])
     .default("golden-dream"),
@@ -66,6 +81,8 @@ export const schema = z.strictObject({
     .strictObject({
       enabled: flag(false),
       directory: s("./input/photos"),
+      files: z.array(z.string().min(1)).max(8).default([]),
+      focus: flag(false),
       style: z.enum(["gold", "polaroid"]).default("gold"),
     })
     .prefault({}),
