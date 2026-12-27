@@ -5,15 +5,32 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run render -- --software --resolution 270 --duration 1 --quality draft
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript Typecheck
+        run: npm run typecheck
+      - name: Unit Tests
+        run: npm test
+      - name: Production Build
+        run: npm run build
+      - name: Package Skill
+        run: npm run package-skill
+      - name: Playwright Chromium Installation
+        run: npx playwright install --with-deps chromium
+      - name: Video Render Smoke Test
+        run: npm run render -- --software --resolution 270 --duration 1 --quality draft
+      - name: Decode rendered video
+        run: |
+          ffmpeg=$(node -p "require('@ffmpeg-installer/ffmpeg').path")
+          "$ffmpeg" -v error -xerror -i output/christmas.mp4 -f null -
