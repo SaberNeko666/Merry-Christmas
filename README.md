@@ -2,11 +2,25 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-Turn a greeting, photos and music into a 3D Christmas tree film on your computer.
+**Hang names and photos on a 3D Christmas tree, then send it as a video greeting.**
 
-![MerryTree AI](docs/gallery/cover.jpg)
+[Quick start](#quick-start) · [Six themes](#gallery) · [Install the Codex skill](#agent-installation) · [Full animation](docs/gallery/preview.gif)
 
-Choose glowing particles or an instanced pine. Three.js draws each frame at an explicit timestamp. Export H.264 MP4 and a JPEG poster from the studio, CLI or an agent. No API key required. Rendering works offline after installation.
+<p align="center"><img src="docs/gallery/ornament-demo.gif" width="304" alt="A pink particle tree with two name plaques and two framed photo ornaments"></p>
+
+Pick a theme, write a greeting and add music in the local studio. Export a **15-second vertical MP4** and a JPEG poster by default. Rendering works offline after installation. Your photos stay on your computer. No API key required.
+
+## Personalize your tree
+
+Add up to four names, one to eight photos, or both. Photos hang on the tree by default. Enable photo focus to bring them forward one at a time.
+
+After [setup](#quick-start), try a pink tree with a bell soundtrack and a sample image from the gallery.
+
+```sh
+npm run render -- --theme pink-romance --name "Ada,Leo" --photos ./docs/gallery/frozen-crystal.jpg --music bells --output output/ornaments.mp4
+```
+
+Separate names with commas, up to 20 characters per name. `--photos` accepts a file or folder. For a custom order, set `photos.enabled=true` and list paths in `photos.files`. `photos.focus` defaults to `false`.
 
 ## Gallery
 
@@ -16,14 +30,14 @@ Choose glowing particles or an instanced pine. Three.js draws each frame at an e
 | Classic Christmas | Galaxy Tree | Cyber Christmas |
 | ![Classic](docs/gallery/classic-christmas.jpg) | ![Galaxy](docs/gallery/galaxy-tree.jpg) | ![Cyber](docs/gallery/cyber-christmas.jpg) |
 
-![15s](docs/gallery/preview.gif)
+If you enjoyed making your tree, **star this repository** or suggest a theme in [Issues](https://github.com/SsberNeko/Merry-Christmas/issues).
 
 ## Quick start
 
 Use Node.js 24 LTS, npm and Chrome or Edge with WebGL 2. Tested on Windows. Other platforms require compatible native codec packages. Run these commands from the extracted source.
 
 ```sh
-npm install
+npm ci
 npm run doctor
 npm run dev
 ```
@@ -58,6 +72,8 @@ Start a new session and try “$merry-tree Create a 15-second pink Christmas gre
 
 ## Configuration and media
 
+Three.js renders the particle tree or instanced pine at fixed timestamps. FFmpeg encodes the frames as H.264 video.
+
 Save as private/wish.json and run npm run render -- --config private/wish.json. Relative paths use the calling directory.
 
 ```json
@@ -83,7 +99,3 @@ Save as private/wish.json and run npm run render -- --config private/wish.json. 
 If Chrome is missing run npx playwright install chromium. Try --quality draft --resolution 540 on limited hardware, --software for GPU trouble or --sequence with free disk space for pipe errors. Rebuild frontend changes with npm run build. Planned work includes cross-platform verification, photo pagination and shot controls.
 
 [MIT](LICENSE) · [Asset licenses](THIRD_PARTY_NOTICES.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release](RELEASE.md)
-
-
-## Hanging ornaments
-Try `npm run render -- --name "Ada,Leo" --photos ./input/photos`. Either option works alone. Use up to four comma-separated names of 20 characters each. Pass a single photo or folder, or set photos.enabled and supply photos.files as an ordered list of local paths. Photos stay on the tree unless photos.focus is true.

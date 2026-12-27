@@ -2,11 +2,25 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-在本机把一句祝福、几张照片和一段音乐做成三维圣诞树短片。
+**把你们的名字和照片挂上 3D 圣诞树，做成一段可以送给朋友的短片。**
 
-![MerryTree AI](docs/gallery/cover.jpg)
+[快速开始](#快速开始) · [六款主题](#主题画廊) · [安装 Codex 技能](#安装-agent-技能) · [完整动画](docs/gallery/preview.gif)
 
-用 Three.js 构建空间粒子或实体松树，以固定时间步渲染，导出 H.264 MP4 和 JPEG 封面。可使用本地编辑器、命令行或宿主 Agent。无需 API Key，安装完成后可离线渲染。
+<p align="center"><img src="docs/gallery/ornament-demo.gif" width="304" alt="粉色粒子圣诞树上挂着小满和阿宁的姓名牌与两张照片"></p>
+
+在本地编辑器里选一个主题，写下祝福，配上喜欢的音乐。默认导出 **15 秒竖屏 MP4** 和一张 JPEG 封面。安装后可离线渲染，照片无需上传，也无需 API Key。
+
+## 挂上姓名和照片
+
+在「树上姓名」输入最多 4 个名字，在「照片」选择 1–8 张图片。两项都可以单独使用。照片默认挂在树上，开启「照片特写」后会轮流放大。
+
+完成[安装](#快速开始)后，可直接用仓库里的一张主题图试做一段带钟琴配乐的短片。
+
+```sh
+npm run render -- --theme pink-romance --name "小满,阿宁" --photos ./docs/gallery/frozen-crystal.jpg --music bells --output output/ornaments.mp4
+```
+
+每个名字最多 20 字，用逗号或顿号分隔。`--photos` 接受单张图片或目录。要指定顺序，在配置中设置 `photos.enabled=true` 和 `photos.files` 路径数组。`photos.focus` 默认为 `false`。
 
 ## 主题画廊
 
@@ -16,14 +30,14 @@
 | Classic Christmas | Galaxy Tree | Cyber Christmas |
 | ![Classic](docs/gallery/classic-christmas.jpg) | ![Galaxy](docs/gallery/galaxy-tree.jpg) | ![Cyber](docs/gallery/cyber-christmas.jpg) |
 
-![15s](docs/gallery/preview.gif)
+喜欢这个项目？欢迎点 **Star** 收藏，或在 [Issues](https://github.com/SsberNeko/Merry-Christmas/issues) 分享你想看到的主题。
 
 ## 快速开始
 
 推荐 Node.js 24 LTS、npm 和带 WebGL 2 的 Chrome 或 Edge。Windows 已实测。macOS 和 Linux 需要对应架构的编码器。解压源码后在根目录执行以下命令。
 
 ```sh
-npm install
+npm ci
 npm run doctor
 npm run dev
 ```
@@ -58,6 +72,8 @@ npm.cmd ci --prefix "$HOME/.agents/skills/merry-tree" --omit=dev
 
 ## 配置与素材
 
+Three.js 以固定时间步渲染粒子树或实体松树，FFmpeg 将画面编码为 H.264 视频。
+
 把下面的 JSON 存为 private/wish.json，执行 npm run render -- --config private/wish.json。路径相对于调用目录。
 
 ```json
@@ -83,11 +99,3 @@ npm.cmd ci --prefix "$HOME/.agents/skills/merry-tree" --omit=dev
 找不到浏览器时运行 npx playwright install chromium。显存不足时先用 --quality draft --resolution 540，GPU 启动异常试 --software，管道失败试 --sequence 并预留磁盘。修改前端后运行 npm run build。后续计划增加多平台实测、长照片集分页和更细的镜头编辑。
 
 [MIT](LICENSE) · [素材与第三方授权](THIRD_PARTY_NOTICES.md) · [贡献](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release](RELEASE.md)
-
-
-## 树上姓名与照片
-调用示例：「$merry-tree 把小满和阿宁的名字和这两张照片挂在粉色圣诞树上」。可以只给姓名或只给照片。编辑器在「树上姓名」输入姓名，在「照片」选择本地图片。「照片特写」可开启轮流放大。
-```powershell
-npm.cmd run render -- --name "小满，阿宁" --photos "./input/photos" --output output/ornaments.mp4
-```
-name 最多 4 个姓名，使用逗号或顿号分隔，每个最多 20 字。--photos 可以是单张照片或目录。指定多张图片时用 photos.enabled=true 和 photos.files 路径数组，按数组顺序挂载。默认 photos.focus=false，照片一直留在树上。姓名和照片均可省略。
