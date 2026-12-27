@@ -9,6 +9,7 @@ import {
   random,
   branch,
   timeline,
+  ornamentTurn,
   smoothstep as S,
   easeInOutSine as E,
   type Config,
@@ -111,6 +112,15 @@ function create(c: Config, images: HTMLCanvasElement[]) {
       data[data.length - 3] = q;
     }
   }
+  // Reuse seeded particles for time-delayed samples without changing the scene RNG.
+  for (let i = 0; i < (solid ? 1250 : N); i += 67) {
+    const j = i * 3;
+    for (let lag = 1; lag <= 7; lag++) {
+      positions.push(positions[j], positions[j + 1], positions[j + 2]);
+      data.push(data[j], -lag, 3.1 - lag * 0.24);
+      colors.push(colors[j], colors[j + 1], colors[j + 2]);
+    }
+  }
   const g = new T.BufferGeometry();
   for (const [name, v] of Object.entries({
     position: positions,
@@ -137,15 +147,43 @@ varying float bright,big;
 void main(){
 float q=info.x,k=info.y,y=position.y,r=position.z,a=position.x;
 float trail=max(0.,k-2.);
-float f=smoothstep(1.85+q*.55+y*.35,4.+q*.6+y*.4,t);
-float d=1.-f;
-a+=d*${(speed * 5).toFixed(2)}+.013*sin(t*2.+q*90.);
-r+=d*(1.2+q*2.8)+.025*sin(q*75.+t)+smoothstep(12.,15.,t)*q*q*q*.25;
+float lag=max(0.,-k);
+float time=t-lag*.009;
+float start=1.5+.62*q+.28*y;
+float end=3.62+.43*q+.95*y;
+float f=smoothstep(start,end,time);
+a+=.013*sin(t*2.+q*90.);
+r+=.025*sin(q*75.+t)+smoothstep(12.,15.,t)*q*q*q*.25;
 float burst=${c.burst ? "smoothstep(12.,15.,t)" : "0."};
 r+=burst*(2.+q*5.);
-a+=burst*1.3;
-float z=mix(q<.5?-3.2:sin(q*140.)*6.,y*6.-3.,f);
-z+=burst*sin(80.*q)*3.;bright=smoothstep(1.9,3.3,t)*(.34+.65*q);
+float z=y*6.-3.;
+bright=0.;
+if(k<=0.){
+  // Three rising streams, with separate launch times and curl for each grain.
+  float seed=fract(q*131.71);
+  float arm=floor(position.x*3./6.2831853);
+  float release=smoothstep(.49,1.,f);
+  float lift=smoothstep(start-.18,end-.12,time);
+  float swirl=sin(9.*lift+seed*6.2831853);
+  float phase=arm*2.0943951+1.04719755;
+  float wave=sin(3.141593*f);
+  float core=1.-smoothstep(.33,.86,seed);
+  float spread=1.-core*.91;
+  z=mix(-3.12+.24*(seed-.5),y*6.-3.,lift)+wave*(.42+.27*swirl);
+  // Synchronize the flow by current height, then settle onto individual twigs.
+  float rate=2.65+${(speed * 0.38).toFixed(2)};
+  float guide=phase+1.64*(y*6.)-rate*(end-2.);
+  float offset=atan(sin(guide-position.x),cos(guide-position.x));
+  float curl=1.64*(z+3.-y*6.)+rate*(end-time);
+  a=position.x+(offset+curl+spread*2.8*(q-.5))*(1.-release)+.013*sin(time*2.+q*90.);
+  float radius=2.52-.33*(z+3.)+.2*sin(z*2.+time*3.+phase);
+  r+=mix(radius+spread*(.54*swirl+q-.5)-position.z,0.,release);
+  float ignition=smoothstep(start-.22,start+.53,time);
+  bright=ignition*(.34+.65*q)*mix(.32+.48*f+.36*core,1.,release);
+  bright*=1.+.46*exp(-80.*(f-.78)*(f-.78));
+  if(lag>0.)bright*=wave*(1.-lag/8.)*.85;
+}
+z+=burst*sin(80.*q)*3.;a+=burst*1.3;
 if(k==1.){bright=smoothstep(4.85+y*2.45,5.25+y*2.45,t)*.72;a+=t*.17;}
 if(k>=2.){bright=(.18+.57*smoothstep(6.,9.,t))*q;a+=t*.22;z=y*8.-4.+sin(t+q*53.)*.25;r=position.z;if(trail>0.){a-=.008*trail;z-=trail*.014;bright*=.48*(1.-trail/9.)*(1.-smoothstep(4.,6.,t));}}
 vec4 v=modelViewMatrix*vec4(r*cos(a),z,r*sin(a),1.);
@@ -233,9 +271,7 @@ gl_FragColor=vec4(rgb,b*bright*power);
       uniforms.t.value = t;
       tree.rotation.y =
         angle * speed + (theme === "cyber-christmas" ? 0.035 * sin(t * 5) : 0);
-      if (c.name || images.length)
-        tree.rotation.y =
-          0.32 * Math.tanh((tree.rotation.y - 0.42 * speed) * 1.8);
+      if (c.name || images.length) tree.rotation.y = ornamentTurn(c, t, f);
       forest.scale.setScalar(S((t - 2) / 3));
       cam.position.set(
         0,
@@ -320,7 +356,9 @@ gl_FragColor=vec4(rgb,b*bright*power);
       ctx.restore();
       overlay(ctx, c, t, ground, light, flakes);
       ctx.globalCompositeOperation = "source-over";
-      frames(ctx, c, images, t, light, (o) => project(tree.localToWorld(o)));
+      frames(ctx, c, images, t, light, tree.rotation.y, cam.position.z, (o) =>
+        project(o.applyMatrix4(tree.matrixWorld)),
+      );
       ctx.save();
       const shade = ctx.createRadialGradient(
         w / 2,

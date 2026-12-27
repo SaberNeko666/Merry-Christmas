@@ -121,6 +121,17 @@ export function timeline(c: Config, f: number) {
       ? 15
       : a[i] + ((15 * u - b[i]) / (b[i + 1] - b[i])) * (a[i + 1] - a[i]);
 }
+// The hero frame (80%) and the final greeting both face the camera.
+export function ornamentTurn(c: Config, t: number, frame: number) {
+  if (c.camera.preset === "still" || !c.camera.orbit) return 0;
+  const turns = c.loop
+    ? frame / (c.duration * c.fps) - 0.8
+    : smoothstep((t - 5.9) / 6.1);
+  return 2 * Math.PI * turns;
+}
+export function ornamentVisibility(facing: number, zoom: number) {
+  return zoom + (1 - zoom) * smoothstep(facing / 0.36);
+}
 export function branch(y: number, a: number) {
   const k =
     (y * 10 + 0.09 * Math.sin(7 * a + y * 14) + 0.045 * Math.sin(19 * a) + 1) %

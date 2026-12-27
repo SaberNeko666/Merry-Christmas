@@ -100,3 +100,27 @@ test("photo files keep user order", () => {
     "data:image/jpeg;base64," + fs.readFileSync(c.photos.files[0], "base64"),
   );
 });
+import { ornamentTurn, ornamentVisibility } from "./src/config.ts";
+test("ornaments rotate out of sight then return for the cover", () => {
+  const c = schema.parse({});
+  for (const [t, shown] of [
+    [5.9, 1],
+    [8.95, 0],
+    [12, 1],
+    [15, 1],
+  ]) {
+    expect(ornamentVisibility(Math.cos(ornamentTurn(c, t, t * c.fps)), 0)).toBe(
+      shown,
+    );
+  }
+  expect(ornamentVisibility(0.18, 0)).toBeCloseTo(0.5);
+  expect(ornamentVisibility(-1, 1)).toBe(1);
+});
+test("ornament turn respects orbit lock and loops continuously", () => {
+  const c = schema.parse({ loop: true });
+  expect(ornamentTurn(c, 10, 450) - ornamentTurn(c, 10, 0)).toBeCloseTo(
+    2 * Math.PI,
+  );
+  c.camera.orbit = false;
+  expect(ornamentTurn(c, 10, 125)).toBe(0);
+});

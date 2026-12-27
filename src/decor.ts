@@ -1,5 +1,12 @@
 import * as T from "three";
-import { namesOf, smoothstep, branch, random, type Config } from "./config.ts";
+import {
+  ornamentVisibility,
+  namesOf,
+  smoothstep,
+  branch,
+  random,
+  type Config,
+} from "./config.ts";
 export function pine(group: T.Group, c: Config) {
   const R = random(c.seed + 42),
     { sin, cos } = Math,
@@ -198,6 +205,8 @@ export function frames(
   images: HTMLCanvasElement[],
   t: number,
   color: string,
+  rotation: number,
+  cameraZ: number,
   project: (v: T.Vector3) => number[],
 ) {
   const names = namesOf(c.name),
@@ -213,7 +222,7 @@ export function frames(
     ...names.map((name, i) => ({ name, img: null, i })),
     ...images.map((img, i) => ({ name: "", img, i })),
   ];
-  // Attach each cord in tree-local coordinates. Project only the anchor so faces stay readable.
+  // Project tree-local anchors and test the radial normal against the camera ray.
   const sorted = items
     .map(({ img, name, i }, index) => {
       const count = img ? n : names.length,
@@ -246,12 +255,17 @@ export function frames(
         img && active === i
           ? smoothstep(Math.min(1, Math.sin((clock - i) * Math.PI) * 1.75))
           : 0;
-      return { x, top, size, zoom, index, img, name, depth: anchor.z };
+      const depth = r * Math.cos(a + rotation);
+      const facing =
+        (cameraZ * Math.cos(a + rotation) - r) /
+        Math.hypot(cameraZ - depth, r * Math.sin(a + rotation));
+      return { x, top, size, zoom, index, img, name, depth, facing };
     })
     .sort((a, b) => a.zoom - b.zoom || a.depth - b.depth);
-  for (const { x, top, size, zoom: z, index, img, name } of sorted) {
+  for (const { x, top, size, zoom: z, index, img, name, facing } of sorted) {
     const appear = smoothstep((t - 5 - (index * 1.45) / total) / 0.65);
-    if (!appear) continue;
+    const visibility = ornamentVisibility(facing, z);
+    if (!appear || !visibility) continue;
     const d = size * (1 - z) + m * 0.76 * z,
       ratio = img ? img.width / img.height : 1;
     const W = img
@@ -268,7 +282,11 @@ export function frames(
     ctx.rotate(
       (1 - z) * (0.06 * Math.sin(index * 2 + t * 2) + 0.13 * (1 - appear)),
     );
-    ctx.scale(appear, appear);
+    ctx.globalAlpha = visibility;
+    ctx.scale(
+      appear * (z + (1 - z) * Math.sqrt(Math.max(0.01, facing))),
+      appear,
+    );
     ctx.strokeStyle = color;
     ctx.lineWidth = Math.max(1, d * 0.012);
     ctx.shadowColor = color;
